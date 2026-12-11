@@ -1,6 +1,8 @@
 # vidcomp
 
-> **Status: v0.1, eksperimental.** Teruji di Linux dengan Python 3.12 dan video sintetis. Windows, macOS, dan video nyata belum diverifikasi (lihat CI dan bagian Batasan). Laporkan hasil yang aneh lewat Issues.
+[![CI](https://github.com/mbagoezmiftah/video-compressor/actions/workflows/ci.yml/badge.svg)](https://github.com/mbagoezmiftah/video-compressor/actions/workflows/ci.yml)
+
+> **Status: v0.1, eksperimental.** CI hijau di Linux (Python 3.9 dan 3.12), Windows, dan macOS. Pengujian manual dengan video nyata baru di Windows, pada satu klip (lihat "Hasil pengukuran awal"). Ambang kelayakan masih kalibrasi awal. Laporkan hasil yang aneh lewat Issues.
 
 Pembungkus [FFmpeg](https://ffmpeg.org) untuk mengompres video dengan dua mode:
 
@@ -16,6 +18,26 @@ Ada juga `info` (cek video) dan `measure` (ukur kualitas hasil vs sumber).
 Mode ini bersifat **lossy** (H.264/H.265/AV1). "Kualitas terjaga" di sini berarti *hampir tidak terbedakan oleh mata* pada bitrate yang cukup, dan itu diverifikasi dengan angka lewat `--verify` / `measure`, bukan diklaim.
 
 Ambang kelayakan (bit per piksel per frame) adalah **heuristik yang belum dikalibrasi**. Hasil nyata sangat bergantung pada isi video (rekaman layar statis jauh lebih toleran daripada video olahraga). Anggap sebagai peringatan dini, bukan kebenaran.
+
+## Hasil pengukuran awal
+
+Satu klip, 10 detik, 1280x720, 24 fps, 6,58 MB, codec H.265 (`libx265`), diukur dengan `--verify` (VMAF). **Ini satu titik data, bukan kalibrasi.** Jangan digeneralisasi ke video lain tanpa menguji sendiri.
+
+| Target | Preset | Resolusi hasil | Ukuran hasil | VMAF |
+|---|---|---|---|---|
+| 2 MB | veryfast | 720p | 1,88 MB | 91,28 |
+| 2 MB | medium | 720p | 1,87 MB | 92,58 |
+| 1 MB | medium | 720p | 951 KB | 82,50 |
+| 1 MB | medium | 480p | 945 KB | 79,30 |
+| 0,5 MB | medium | 480p | 485 KB | 64,37 |
+| 0,5 MB | medium | 720p | 489 KB | 64,89 |
+
+Yang terlihat pada klip ini:
+
+- Preset `medium` lebih baik daripada `veryfast` pada ukuran yang sama (sekitar 1,3 poin VMAF), dengan waktu encoding lebih lama.
+- Pada target 1 MB, tetap di 720p lebih baik daripada menurunkan ke 480p. Karena itu `--auto-scale` hanya menurunkan resolusi ketika bitrate di resolusi asal sudah di bawah ambang "tidak layak".
+- Pada target 0,5 MB keduanya sama-sama buruk (sekitar 64): ukuran sekecil itu tidak layak untuk klip ini.
+- Kurvanya curam: rasio sekitar 3,5:1 menjaga VMAF di atas 90, sedangkan sekitar 7:1 sudah turun ke sekitar 80.
 
 ## Instalasi
 
@@ -83,4 +105,4 @@ Tes perencanaan berjalan tanpa FFmpeg. Tes integrasi (`tests/test_integration.py
 - Kalibrasi ambang kelayakan dengan VMAF pada berbagai jenis konten
 - Two-pass untuk AV1
 - Batch/folder, GUI, akselerasi hardware (NVENC/VideoToolbox)
-- Tes integrasi dengan video sampel kecil
+- Uji pada rekaman layar dan video kamera HP (konten berbeda) untuk memvalidasi ambang
