@@ -238,17 +238,19 @@ def plan_size(
     if not auto_scale:
         heights = heights[:1]
 
-    # Auto-scale memilih resolusi tertinggi yang bpp-nya di atas titik tengah antara
-    # ambang "poor" dan "ok" (kompromi: lebih baik 360p yang sedikit di bawah
-    # ambang daripada lompat ke 240p). Jika tak ada yang memenuhi, ambil yang terkecil.
-    poor, ok = BPP_THRESHOLDS[codec]
-    midpoint = (poor + ok) / 2
+    # Auto-scale hanya menurunkan resolusi selama bitrate masih di bawah ambang "poor"
+    # (tidak layak), dan berhenti di resolusi tertinggi yang melewatinya.
+    # Kalibrasi awal (1 video, VMAF): menurunkan 720p -> 480p demi bpp yang tampak
+    # lebih baik justru lebih buruk (VMAF 79,3) daripada tetap 720p dengan bitrate
+    # rendah (VMAF 82,5), karena hilangnya resolusi ikut dihitung terhadap sumber.
+    # Jika tak ada yang memenuhi, ambil resolusi terkecil.
+    poor, _ok = BPP_THRESHOLDS[codec]
     chosen = None
     for h in heights:
         w = info.width if h == info.height else scaled_width(info.width, info.height, h)
         bpp = video_bps / (w * h * fps)
         chosen = (w, h, bpp, _assess(bpp, codec))
-        if bpp >= midpoint:
+        if bpp >= poor:
             break
 
     w, h, bpp, verdict = chosen

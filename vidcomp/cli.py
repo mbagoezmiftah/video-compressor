@@ -113,7 +113,8 @@ def cmd_size(args) -> int:
           + (f", audio {plan.audio_kbps} kbps" if plan.audio_kbps else ", tanpa audio"))
     print(f"Penilaian: {plan.bpp:.4f} bit/piksel/frame -> {VERDICT_TEXT[plan.verdict]}")
     if plan.scaled:
-        print(f"           resolusi diturunkan dari {info.height}p ke {plan.height}p")
+        print(f"           resolusi diturunkan dari {info.height}p ke {plan.height}p "
+              "(kualitas relatif terhadap sumber ikut turun)")
     if args.dry_run:
         return 0
     if info.size_bytes <= target:

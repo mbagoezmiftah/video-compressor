@@ -91,3 +91,13 @@ def test_build_filters():
     assert build_filters(1080, 30, height=720) == "scale=-2:720"
     assert build_filters(1080, 60, height=720, max_fps=30) == "scale=-2:720,fps=30"
     assert build_filters(720, 30, height=1080) == ""  # tidak pernah upscale
+
+
+def test_auto_scale_keeps_native_when_not_infeasible():
+    """Regresi dari pengukuran VMAF: 720p@1MB (VMAF 82,5) lebih baik daripada
+    480p@1MB (VMAF 79,3), jadi auto-scale tidak boleh menurunkan resolusi
+    selama bitrate belum di bawah ambang 'tidak layak'."""
+    info = make_info(duration=10.0, w=1280, h=720, fps=24.0)
+    plan = plan_size(info, 1_000_000, auto_scale=True)
+    assert plan.height == 720 and not plan.scaled
+    assert plan.verdict == "degraded"
