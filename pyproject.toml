@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vidcomp"
+version = "0.1.0"
+description = "Pembungkus FFmpeg untuk kompres video: mode kualitas (CRF) dan mode target ukuran (two-pass). Eksperimental."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Helena" }]
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Video :: Conversion",
+]
+
+[project.urls]
+Repository = "https://github.com/mbagoezmiftah/video-compressor"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+vidcomp = "vidcomp.cli:main"
+
+[tool.setuptools]
+packages = ["vidcomp"]
